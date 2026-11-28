@@ -6,7 +6,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -65,12 +64,6 @@ public class AutoSortLogic {
 
                     BlockEntity blockEntity = level.getBlockEntity(pos);
                     if (blockEntity == null) continue;
-
-                    if (blockEntity instanceof RandomizableContainerBlockEntity randomizable) {
-                        if (randomizable.getLootTable() != null) {
-                            continue;
-                        }
-                    }
 
                     if (blockEntity instanceof Container container) {
                         if (container.getContainerSize() > 0) {
