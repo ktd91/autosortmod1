@@ -1,0 +1,6 @@
+{
+  "button.smartsorter.sort": "Sort",
+  "msg.smartsorter.done": "Sorted items: %s",
+  "msg.smartsorter.none": "Nothing to sort - no matching chests nearby",
+  "msg.smartsorter.nostorage": "No chests or barrels nearby"
+}

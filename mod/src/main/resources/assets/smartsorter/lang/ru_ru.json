@@ -1,0 +1,7 @@
+{
+  "button.smartsorter.sort": "Сортировать",
+  "msg.smartsorter.done": "Отсортировано предметов: %s",
+  "msg.smartsorter.none": "Нечего раскладывать — подходящих сундуков рядом нет",
+  "msg.smartsorter.nostorage": "Рядом нет ни одного сундука или барреля",
+  "smartsorter.message.nostorage": "Рядом нет ни одного сундука или барреля"
+}
