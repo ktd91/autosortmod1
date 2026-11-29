@@ -72,7 +72,7 @@ public class SmartSorterMod {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ModEvents.register(modBus);
         // Конфиг доступен из меню "Моды" в игре
-        ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, CONFIG_SPEC, "smartsorter-client.toml");
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, CONFIG_SPEC, "smartsorter-client.toml");
         LOGGER.info("Smart Sorter загружен! Открой сундук и нажми кнопку «Сортировать».");
     }
 

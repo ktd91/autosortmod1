@@ -25,7 +25,9 @@ import net.minecraft.world.level.block.state.properties.ChestType;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -41,6 +43,17 @@ import java.util.Set;
 public final class SortingLogic {
 
     private SortingLogic() {}
+
+    /** Защита от спама кнопкой: не чаще раза в секунду на игрока. */
+    private static final Map<java.util.UUID, Long> LAST_USE = new java.util.HashMap<>();
+
+    private static boolean onCooldown(Player player) {
+        long now = System.currentTimeMillis();
+        Long last = LAST_USE.get(player.getUUID());
+        if (last != null && now - last < 1000L) return true;
+        LAST_USE.put(player.getUUID(), now);
+        return false;
+    }
 
     /** Одно доступное хранилище: позиция + актуальное содержимое. */
     private static final class Storage {
@@ -85,13 +98,29 @@ public final class SortingLogic {
             return;
         }
 
+        if (onCooldown(player)) return;
+
         Inventory inv = player.getInventory();
         int moved = 0;
 
-        // Сортируем весь инвентарь игрока (включая видимые в окне слоты) —
+        // Перебираем хотбар (0..8) и основной рюкзак (inv 10..36).
+        // Броня (inv 37..39) и вторая правая рука (inv 40) не трогаются.
         // broadcastChanges() ниже обновит окно на клиенте.
-        // Хотбар (0..8) тоже участвует: это осознанно, кнопка же для порядка.
-        for (int slot = 0; slot < inv.getContainerSize(); slot++) {
+        for (int slot = 0; slot <= 8; slot++) {
+            ItemStack stack = inv.getItem(slot);
+            if (stack.isEmpty()) continue;
+            if (stack.getCount() <= 0 || stack.getMaxStackSize() <= 0) continue;
+
+            for (Storage storage : storages) {
+                stack = tryInsert(storage, stack);
+                if (stack.isEmpty()) break;
+            }
+
+            int putAway = inv.getItem(slot).getCount() - stack.getCount();
+            inv.setItem(slot, stack);
+            moved += Math.max(0, putAway);
+        }
+        for (int slot = 10; slot <= 36; slot++) {
             ItemStack stack = inv.getItem(slot);
             if (stack.isEmpty()) continue;
             if (stack.getCount() <= 0 || stack.getMaxStackSize() <= 0) continue;
